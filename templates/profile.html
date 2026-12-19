@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<section class="panel pad identity">
+  <span class="avatar large">{{ user.name[0]|upper }}</span>
+  <div>
+    <h1>{{ user.name }}</h1>
+    <small>@{{ session.uid }}</small>
+  </div>
+  <a class="secondary" href="{{ url_for('settings') }}">Edit profile</a>
+</section>
+
+<nav class="tabs" aria-label="Profile sections">
+  <a href="#about">About</a>
+  {% if notes_url %}<a href="{{ notes_url }}">Notes</a>{% endif %}
+  <a href="{{ url_for('settings') }}">Settings</a>
+</nav>
+
+<div class="columns">
+  <section id="about" class="panel pad">
+    <h2>Summary</h2>
+    <p>{{ user.bio or 'Add a short bio in settings.' }}</p>
+  </section>
+  <section class="panel pad">
+    <h2>Progress</h2>
+    <dl>
+      <div><dt>Enrolled paths</dt><dd>{{ user.enrolled|length }}</dd></div>
+      <div><dt>Solved challenges</dt><dd>{{ solved|length }}</dd></div>
+      <div><dt>Points</dt><dd>{{ points }}</dd></div>
+    </dl>
+  </section>
+</div>
+
+<h2 class="heading">Completed challenges</h2>
+{% if solved %}
+  {{ rows(solved|sort) }}
+{% elif labs %}
+  <p><a href="{{ url_for('challenges') }}">Find your first challenge</a></p>
+{% else %}
+  <p>Challenges coming soon</p>
+{% endif %}
+<form class="heading" action="{{ url_for('logout') }}" method="post">
+  {{ token() }}
+  <button class="secondary" type="submit">Sign out</button>
+</form>
+{% endblock %}
