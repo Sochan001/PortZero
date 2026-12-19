@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% set heading = {'login':'Welcome back', 'signup':'Create your account', 'forgot':'Reset password'}[page] %}
 {% block title %}{{ heading }}{% endblock %}
+{% block skip_target %}auth-heading{% endblock %}
 {% block main_class %}auth-layout {{ page }}{% endblock %}
 {% block messages %}{% endblock %}
 {% block content %}
@@ -15,7 +16,7 @@
 <div class="auth-side">
 {% if page == 'forgot' %}{{ brand() }}{% endif %}
 <section class="panel pad auth-card">
-<h1>{{ heading }}</h1>
+<h1 id="auth-heading" tabindex="-1">{{ heading }}</h1>
 {% for msg in get_flashed_messages() %}<p class="notice" role="status">{{ msg }}</p>{% endfor %}
 {% if page == 'forgot' %}
 <p>Email recovery is unavailable in this local preview. Temporary accounts reset when the preview restarts.</p>

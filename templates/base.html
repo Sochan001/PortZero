@@ -49,7 +49,7 @@
 {% block styles %}{% endblock %}
 </head>
 <body>
-<a class="skip" href="#main-content">Skip to main content</a>
+<a class="skip" href="#{% block skip_target %}main-content{% endblock %}">Skip to main content</a>
 {% if request.endpoint != 'auth' %}
 <header><div class="bar">
 {{ brand() }}

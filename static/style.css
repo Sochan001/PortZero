@@ -31,7 +31,8 @@ header { border-bottom: 1px solid var(--line); }
 .brand { display: inline-block; width: 134px; height: 34px; overflow: hidden; position: relative; flex-shrink: 0; }
 .brand img { position: absolute; width: 157%; max-width: none; left: -28.5%; top: 50%; transform: translateY(-50%); }
 .account { margin-left: auto; gap: .5rem; color: var(--text); }
-.bar nav { gap: .25rem; }
+.bar nav { gap: .25rem; flex-grow: 1; flex-wrap: wrap; }
+.bar nav a,.account { white-space: nowrap; }
 nav a { padding: .45rem .8rem; border-radius: .4rem; color: var(--muted); font-size: .9rem; }
 nav a[aria-current],nav a:hover { color: var(--text); background: var(--field); }
 .avatar,.symbol { display: inline-grid; place-items: center; flex: none; background: #10363d; color: var(--accent); font-weight: 700; }
@@ -49,7 +50,7 @@ nav a[aria-current],nav a:hover { color: var(--text); background: var(--field); 
 .callout_between,.selected,.notice { background: #0c222d; border-color: #23716f; }
 .callout_between p { margin: 0; }
 .panel p:last-child { margin-bottom: 0; }
-button,.btn,.secondary { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 1px solid transparent; border-radius: .45rem; padding: .65rem 1.15rem; background: var(--accent); color: #082323; line-height: 1.4; font-family: inherit; font-size: .92rem; font-weight: 650; cursor: pointer; }
+button,.btn,.secondary { display: inline-flex; max-width: 100%; align-items: center; justify-content: center; gap: .5rem; border: 1px solid transparent; border-radius: .45rem; padding: .65rem 1.15rem; background: var(--accent); color: #082323; line-height: 1.4; font-family: inherit; font-size: .92rem; font-weight: 650; cursor: pointer; }
 .secondary { background: var(--field); color: var(--text); border-color: var(--line); }
 button:hover,.btn:hover,.secondary:hover { filter: brightness(1.13); text-decoration: none; }
 label,legend { font-size: .9rem; font-weight: 600; }
@@ -100,6 +101,7 @@ progress::-webkit-progress-value { background: var(--tint,var(--accent)); }
 progress::-moz-progress-bar { background: var(--tint,var(--accent)); }
 .rows { overflow: hidden; }
 .row { padding: 1rem; color: var(--text); }
+.row:focus-visible { outline-offset: -4px; }
 .row:hover { background: var(--field); }
 .row + .row { border-top: 1px solid var(--line); }
 .grow { flex: 1; }
