@@ -2,6 +2,45 @@
 
 PortZero is a cybersecurity learning website for a university project. Choose Web Penetration Testing, SOC Analyst or Network Security, then work through illustrated lessons and check your understanding with quizzes. The GitHub repository is named Mini-HTB.
 
+## Project Directories
+```
+./PortZero
+├── templates
+│   ├── settings.html
+│   ├── profile.html
+│   ├── paths.html
+│   ├── path.html
+│   ├── dashboard.html
+│   ├── courses
+│   │   ├── web-pen-testing.html
+│   │   ├── soc-analyst.html
+│   │   ├── secure-web-development.html
+│   │   ├── quiz.html
+│   │   ├── network-security.html
+│   │   ├── figure-markers.html
+│   │   ├── feedback.html
+│   │   ├── digital-forensics.html
+│   │   ├── cover.html
+│   │   └── catalog.html
+│   ├── challenges.html
+│   ├── challenge.html
+│   ├── base.html
+│   └── auth.html
+├── static
+│   ├── style.css
+│   ├── server.svg
+│   ├── script.js
+│   ├── portzero.png
+│   └── courses.css
+├── requirements.txt
+├── README.md
+├── quizzes.py
+├── __pycache__
+│   ├── quizzes.cpython-314.pyc
+│   └── app.cpython-314.pyc
+└── app.py
+```
+
 ## Run the local preview
 
 This frontend uses Jinja templates, CSS and JavaScript. Flask renders the pages and checks quiz submissions. The current frontend commit leaves `app.py` and `requirements.txt` local, so a fresh clone needs those preview files before it can run. Opening a template directly in Live Server shows the Jinja source.
