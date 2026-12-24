@@ -1,12 +1,42 @@
 import os, secrets
 from flask_wtf import CSRFProtect
 from flask import Flask, render_template, redirect, url_for, session, g, request, abort
+from dotenv import load_dotenv
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import URL
 
 app = Flask(__name__)
 
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 csrf = CSRFProtect(app)
 
+load_dotenv()  
+
+app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
+    "mysql+pymysql",
+    username="portzero_app",
+    password=os.environ["DB_PASSWORD"],
+    host="127.0.0.1",
+    port=3306,
+    database="portzero",
+)
+db = SQLAlchemy(app)
+
+class User(db.Model):
+    __tablename__ = "users"
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(24), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(10), nullable=False, default="learner")
+    display_name = db.Column(db.String(60))
+    bio = db.Column(db.String(500))
+    created_at = db.Column(db.DateTime, server_default=db.func.now())
+
+@app.cli.command("init-db")
+def init_db():
+    db.create_all()
+    print("Tables created")
+    
 @app.route('/')
 def home():
     return "this is the home page"
