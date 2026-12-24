@@ -1,5 +1,11 @@
-from flask import Flask, render_template, redirect, url_for, session, g, request
+import os, secrets
+from flask_wtf import CSRFProtect
+from flask import Flask, render_template, redirect, url_for, session, g, request, abort
+
 app = Flask(__name__)
+
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+csrf = CSRFProtect(app)
 
 @app.route('/')
 def home():
@@ -23,12 +29,14 @@ def dashboard():
 
 @app.route('/auth/<page>')
 def auth(page):
-    return f"this is the auth page for {page}"
+    if page not in ('login', 'signup', 'forgot'):
+        abort(404)
+    return render_template('auth.html', page=page)
 
-@app.route('/logout')
+@app.post('/logout')
 def logout():
     session.clear()
-    return redirect(url_for("home"))
+    return redirect(url_for('auth', page='login'))
 
 @app.route('/profile')
 def profile():
