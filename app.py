@@ -1,16 +1,19 @@
-import os, secrets
+import os, secrets, re
 from flask_wtf import CSRFProtect
-from flask import Flask, render_template, redirect, url_for, session, g, request, abort
+from flask import Flask, render_template, redirect, url_for, session, g, request, abort, flash
 from dotenv import load_dotenv
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import URL
+from werkzeug.security import generate_password_hash
+from sqlalchemy.exc import IntegrityError
+
+load_dotenv()  
 
 app = Flask(__name__)
 
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 csrf = CSRFProtect(app)
 
-load_dotenv()  
 
 app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
     "mysql+pymysql",
@@ -57,10 +60,34 @@ def challenge(key):
 def dashboard():
     return "this is the dashboard page"
 
-@app.route('/auth/<page>')
+@app.route('/auth/<page>', methods=['GET', 'POST'])
 def auth(page):
     if page not in ('login', 'signup', 'forgot'):
         abort(404)
+
+    if page == 'signup' and request.method == 'POST':
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '')
+        confirm = request.form.get('confirm_password', '')
+
+        if not re.fullmatch(r'[A-Za-z0-9_]{3,24}', username):
+            flash('Username must be 3 to 24 letters, digits or underscores.')
+        elif not 8 <= len(password) <= 128:
+            flash('Password must be 8 to 128 characters. Passphrases are recommended.')
+        elif password != confirm:
+            flash('Passwords do not match.')
+        else:
+            user = User(username=username, password_hash=generate_password_hash(password))
+            db.session.add(user)
+            try:
+                db.session.commit()
+            except IntegrityError:
+                db.session.rollback()
+                flash('That username is taken.')
+            else:
+                flash('Account has been successfully created. You can sign in now.')
+                return redirect(url_for('auth', page='login'))
+
     return render_template('auth.html', page=page)
 
 @app.post('/logout')
