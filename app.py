@@ -8,6 +8,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy.exc import IntegrityError
 from functools import wraps
 from datetime import timedelta
+from quizzes import register_quizzes
 
 load_dotenv()  
 
@@ -40,7 +41,37 @@ class User(db.Model):
     display_name = db.Column(db.String(60))
     bio = db.Column(db.String(500))
     created_at = db.Column(db.DateTime, server_default=db.func.now())
+    enrollments = db.relationship("Enrollment", cascade="all, delete-orphan")
 
+    @property
+    def name(self):
+        return self.display_name or self.username
+
+    @property
+    def enrolled(self):
+        return {e.path_key for e in self.enrollments}
+
+class Enrollment(db.Model):
+    __tablename__ = "enrollments"
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    path_key = db.Column(db.String(10), primary_key=True)
+    enrolled_at = db.Column(db.DateTime, server_default=db.func.now())
+PATHS = {
+    "web": ("Web", "Test and secure web applications.", "globe"),
+    "soc": ("SOC", "Watch for attacks and investigate incidents.", "shield"),
+    "net": ("Network", "Understand traffic and protect networks.", "network"),
+}
+@app.context_processor
+def shared_data():  
+    return {
+        "user": g.get("user"),
+        "paths": PATHS,
+        "labs": {},
+        "groups": {key: [] for key in PATHS},
+        "pending": {key: [] for key in PATHS},
+        "solved": set(),
+        "points": 0,
+    }
 @app.before_request
 def load_user():
     user_id = session.get('user_id')
@@ -67,20 +98,31 @@ def home():
 @app.route('/dashboard')
 @login_required
 def dashboard():
-    return render_template_string(
-        '<p>Signed in as {{ name }}</p>'
-        '<form method="post" action="{{ url_for(\'logout\') }}">'
-        '<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">'
-        '<button>Log out</button></form>',
-        name=g.user.username)
+    return render_template('dashboard.html')
 
 @app.route('/challenges')
 def challenges():
     return "this is the challenges page"
 
-@app.route('/paths/<key>')
+@app.route('/paths')
+@login_required
+def catalog():
+    return render_template('paths.html', pick=request.args.get('interest'))
+
+@app.route('/paths/<key>', methods=['GET', 'POST'])
+@login_required
 def path(key):
-    return f"Path page for {key}"
+    if key not in PATHS:
+        abort(404)
+    if request.method == 'POST':
+        row = db.session.get(Enrollment, (g.user.id, key))
+        if row:
+            db.session.delete(row)
+        else:
+            db.session.add(Enrollment(user_id=g.user.id, path_key=key))
+        db.session.commit()
+        return redirect(url_for('path', key=key))
+    return render_template('path.html', key=key)
 
 @app.route('/challenges/<key>')
 def challenge(key):
@@ -138,16 +180,15 @@ def logout():
 @app.route('/profile')
 @login_required
 def profile():
-    return "this is the profile page"
-
-@app.route('/paths')
-def catalog():
-    return "this is the catalog page"
+    return render_template('profile.html')
 
 @app.route('/settings')
 @login_required
 def settings():
-    return "this is the settings page"
+    return render_template('settings.html')
+
+register_quizzes(app)
+app.view_functions['grade_answer'] = login_required(app.view_functions['grade_answer'])
 
 if __name__ == '__main__':
     app.run(debug=True)

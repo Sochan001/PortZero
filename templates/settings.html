@@ -17,13 +17,13 @@
       <h2 id="basic">Basic information</h2>
       <div class="identity">
         <span class="avatar large">{{ user.name[0]|upper }}</span>
-        <span>@{{ session.uid }}</span>
+        <span>@{{ user.username }}</span>
       </div>
       <label>Display name
         <input name="name" value="{{ user.name }}" required maxlength="32">
       </label>
       <label>Bio
-        <textarea name="bio" rows="4" maxlength="240">{{ user.bio }}</textarea>
+        <textarea name="bio" rows="4" maxlength="240">{{ user.bio or '' }}</textarea>
       </label>
       <button type="submit">Save changes</button>
     </form>

@@ -6,7 +6,7 @@
   <span class="avatar large">{{ user.name[0]|upper }}</span>
   <div>
     <h1>{{ user.name }}</h1>
-    <small>@{{ session.uid }}</small>
+    <small>@{{ user.username }}</small>
   </div>
   <a class="secondary" href="{{ url_for('settings') }}">Edit profile</a>
 </section>
