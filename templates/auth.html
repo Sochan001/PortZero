@@ -25,7 +25,7 @@
 <p>{{ 'Sign in to continue your learning path.' if page == 'login' else 'Join to explore a path that fits your goals.' }}</p>
 <form method="post" action="{{ url_for('auth', page=page) }}" novalidate>
 {{ token() }}
-<label>Username<input name="username" value="{{ request.form.get('username', '') }}" placeholder="Your username" autocomplete="username" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]+"></label>
+<label>Username<input name="username" value="{{ request.form.get('username', '') if page == 'signup' else '' }}" placeholder="Your username" autocomplete="username" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]+"></label>
 <label>Password<input type="password" name="password" autocomplete="{{ 'current-password' if page == 'login' else 'new-password' }}" {% if page == 'signup' %}minlength="8" placeholder="At least 8 characters"{% endif %} required></label>
 {% if page == 'signup' %}
 <label>Confirm password<input type="password" name="confirm_password" autocomplete="new-password" minlength="8" required></label>
