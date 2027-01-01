@@ -182,9 +182,24 @@ def logout():
 def profile():
     return render_template('profile.html')
 
-@app.route('/settings')
+@app.route('/settings', methods=['GET', 'POST'])
 @login_required
 def settings():
+    if request.method == 'POST' and request.args.get('section') != 'security':
+        name = request.form.get('name', '').strip()
+        bio = request.form.get('bio', '').replace('\r\n', '\n').strip()
+
+        if not 1 <= len(name) <= 32:
+            flash('Display name must be 1 to 32 characters.')
+        elif len(bio) > 240:
+            flash('Bio must be less than 240 characters.')
+        else:
+            g.user.display_name = name
+            g.user.bio = bio
+            db.session.commit()
+            flash('Profile saved successfully.')
+        return redirect(url_for('settings'))
+
     return render_template('settings.html')
 
 register_quizzes(app)
